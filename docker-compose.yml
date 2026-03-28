@@ -1,0 +1,85 @@
+version: '3.9'
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: pm-api-app
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: http://localhost:8000
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: project_management
+      DB_USERNAME: pm_user
+      DB_PASSWORD: pm_password
+      CACHE_STORE: redis
+      QUEUE_CONNECTION: redis
+      BROADCAST_CONNECTION: reverb
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REVERB_APP_ID: app-id
+      REVERB_APP_KEY: app-key
+      REVERB_APP_SECRET: app-secret
+      REVERB_HOST: app
+      REVERB_PORT: 8080
+    depends_on:
+      - mysql
+      - redis
+
+  reverb:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: pm-api-reverb
+    command: sh -c "composer install --no-interaction && php artisan reverb:start --host=0.0.0.0 --port=8080"
+    ports:
+      - "8080:8080"
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: project_management
+      DB_USERNAME: pm_user
+      DB_PASSWORD: pm_password
+      CACHE_STORE: redis
+      QUEUE_CONNECTION: redis
+      BROADCAST_CONNECTION: reverb
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REVERB_APP_ID: app-id
+      REVERB_APP_KEY: app-key
+      REVERB_APP_SECRET: app-secret
+      REVERB_HOST: 0.0.0.0
+      REVERB_PORT: 8080
+    depends_on:
+      - mysql
+      - redis
+
+  mysql:
+    image: mysql:8.4
+    container_name: pm-api-mysql
+    environment:
+      MYSQL_DATABASE: project_management
+      MYSQL_USER: pm_user
+      MYSQL_PASSWORD: pm_password
+      MYSQL_ROOT_PASSWORD: root_password
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  redis:
+    image: redis:7-alpine
+    container_name: pm-api-redis
+    ports:
+      - "6380:6379"
+
+volumes:
+  mysql_data:

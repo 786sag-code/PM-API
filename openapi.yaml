@@ -1,0 +1,89 @@
+openapi: 3.0.3
+info:
+  title: Project Management API
+  version: 1.0.0
+  description: API-first backend for web/mobile project management clients.
+servers:
+  - url: http://localhost:8000/api
+paths:
+  /v1/auth/register:
+    post:
+      summary: Register user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password, password_confirmation]
+              properties:
+                name: { type: string }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
+                password_confirmation: { type: string, minLength: 8 }
+      responses:
+        "201":
+          description: User registered with bearer token
+  /v1/auth/login:
+    post:
+      summary: Login user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, device_name]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+                device_name: { type: string }
+      responses:
+        "200":
+          description: Authenticated with bearer token
+  /v1/projects:
+    get:
+      summary: List projects for authenticated user
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Paginated projects
+    post:
+      summary: Create project
+      security:
+        - bearerAuth: []
+      responses:
+        "201":
+          description: Project created
+  /v1/projects/{project}/tasks:
+    get:
+      summary: List project tasks
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: project
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Paginated tasks
+    post:
+      summary: Create task
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: project
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "201":
+          description: Task created
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: token
